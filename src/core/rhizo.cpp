@@ -153,10 +153,10 @@ RhizoResult rhizo_editor_camera_set(RhizoContext*c,const RhizoEditorCameraInfo*i
  rhizo::EditorCameraState s;s.target={in->target[0],in->target[1],in->target[2]};s.yaw=in->yaw;s.pitch=in->pitch;s.distance=in->distance;s.vertical_fov=in->vertical_fov;s.near_plane=in->near_plane;s.far_plane=in->far_plane;
  return c->editor_camera.set_state(s)?RHIZO_SUCCESS:RHIZO_ERROR_INVALID_ARGUMENT;
 }
-RhizoResult rhizo_editor_camera_orbit(RhizoContext*c,float dx,float dy,float sensitivity){if(!c)return RHIZO_ERROR_INVALID_ARGUMENT;c->editor_camera.orbit(dx,dy,sensitivity);return RHIZO_SUCCESS;}
+RhizoResult rhizo_editor_camera_orbit(RhizoContext*c,float dx,float dy,float sensitivity){if(!c||!std::isfinite(dx)||!std::isfinite(dy)||!std::isfinite(sensitivity)||sensitivity<=0.0f)return RHIZO_ERROR_INVALID_ARGUMENT;c->editor_camera.orbit(dx,dy,sensitivity);return RHIZO_SUCCESS;}
 RhizoResult rhizo_editor_camera_dolly(RhizoContext*c,float scale){if(!c||!std::isfinite(scale)||scale<=0)return RHIZO_ERROR_INVALID_ARGUMENT;c->editor_camera.dolly(scale);return RHIZO_SUCCESS;}
-RhizoResult rhizo_editor_camera_pan(RhizoContext*c,float dx,float dy,float height,float sensitivity){if(!c||!std::isfinite(height)||height<=0)return RHIZO_ERROR_INVALID_ARGUMENT;c->editor_camera.pan(dx,dy,height,sensitivity);return RHIZO_SUCCESS;}
-RhizoResult rhizo_editor_camera_focus(RhizoContext*c,const float point[3],float radius){if(!c||!point||!std::isfinite(radius)||radius<0)return RHIZO_ERROR_INVALID_ARGUMENT;c->editor_camera.focus({point[0],point[1],point[2]},radius);return RHIZO_SUCCESS;}
+RhizoResult rhizo_editor_camera_pan(RhizoContext*c,float dx,float dy,float height,float sensitivity){if(!c||!std::isfinite(dx)||!std::isfinite(dy)||!std::isfinite(height)||!std::isfinite(sensitivity)||height<=0.0f||sensitivity<=0.0f)return RHIZO_ERROR_INVALID_ARGUMENT;c->editor_camera.pan(dx,dy,height,sensitivity);return RHIZO_SUCCESS;}
+RhizoResult rhizo_editor_camera_focus(RhizoContext*c,const float point[3],float radius){if(!c||!point||!std::isfinite(point[0])||!std::isfinite(point[1])||!std::isfinite(point[2])||!std::isfinite(radius)||radius<0.0f)return RHIZO_ERROR_INVALID_ARGUMENT;c->editor_camera.focus({point[0],point[1],point[2]},radius);return RHIZO_SUCCESS;}
 
 void rhizo_viewport_detach(RhizoContext* context) { if (context) context->viewport.detach(); }
 
