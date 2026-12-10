@@ -9,6 +9,7 @@
 #include "rhizo/model_importer.hpp"
 #include "rhizo/shadow_map.hpp"
 #include "rhizo/editor_geometry.hpp"
+#include "rhizo/editor_camera.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -28,6 +29,7 @@ struct RhizoContext {
   std::vector<RhizoBuffer*> buffers;
   rhizo::Scene scene;
   rhizo::Animation animation;
+  rhizo::EditorCamera editor_camera;
   uint32_t selected_entity=0,gizmo_mode=RHIZO_GIZMO_TRANSLATE;
   std::unique_ptr<rhizo::ShadowMap> shadow_map;
   RhizoRenderSettings render_settings{sizeof(RhizoRenderSettings),RHIZO_SHADOWS_MAPS,2048,0.0015f,0.01f,1.0f,1.0f,1.0f,1,1,1,1,{0,0,0,0}};
@@ -130,6 +132,32 @@ RhizoResult rhizo_viewport_render_scene_camera(RhizoContext*c,uint32_t id){
  if(n->camera.orthographic){const float h=n->camera.orthographic_size,w=h*aspect;projection.v[0]=1.0f/w;projection.v[5]=-1.0f/h;projection.v[10]=1.0f/(n->camera.near_plane-n->camera.far_plane);projection.v[14]=n->camera.near_plane/(n->camera.near_plane-n->camera.far_plane);projection.v[15]=1.0f;}else projection=rhizo::perspective(n->camera.vertical_fov,aspect,n->camera.near_plane,n->camera.far_plane);
  c->viewport.set_render_settings(c->render_settings);std::string error;if(!c->viewport.render_scene(c->scene,rhizo::multiply(projection,view),c->selected_entity,c->gizmo_mode,error,c->opengl_frame_texture.get(),c->opengl_frame_info.frame_index,&pos)){c->last_error=std::move(error);return RHIZO_ERROR_VULKAN;}return RHIZO_SUCCESS;
 }
+
+RhizoResult rhizo_viewport_render_editor_camera(RhizoContext*c){
+ if(!c||!c->viewport.width()||!c->viewport.height())return RHIZO_ERROR_INVALID_ARGUMENT;
+ const float aspect=static_cast<float>(c->viewport.width())/static_cast<float>(c->viewport.height());
+ const rhizo::Mat4 vp=c->editor_camera.view_projection(aspect);
+ c->viewport.set_render_settings(c->render_settings);std::string error;
+ const rhizo::Vec3 pos=c->editor_camera.position();
+ if(!c->viewport.render_scene(c->scene,vp,c->selected_entity,c->gizmo_mode,error,c->opengl_frame_texture.get(),c->opengl_frame_info.frame_index,&pos)){c->last_error=std::move(error);return RHIZO_ERROR_VULKAN;}
+ return RHIZO_SUCCESS;
+}
+RhizoResult rhizo_editor_camera_reset(RhizoContext*c){if(!c)return RHIZO_ERROR_INVALID_ARGUMENT;c->editor_camera.reset();return RHIZO_SUCCESS;}
+RhizoResult rhizo_editor_camera_get(const RhizoContext*c,RhizoEditorCameraInfo*out){
+ if(!c||!out||out->struct_size<sizeof(RhizoEditorCameraInfo))return RHIZO_ERROR_INVALID_ARGUMENT;
+ const auto&s=c->editor_camera.state();out->target[0]=s.target.x;out->target[1]=s.target.y;out->target[2]=s.target.z;
+ out->yaw=s.yaw;out->pitch=s.pitch;out->distance=s.distance;out->vertical_fov=s.vertical_fov;out->near_plane=s.near_plane;out->far_plane=s.far_plane;return RHIZO_SUCCESS;
+}
+RhizoResult rhizo_editor_camera_set(RhizoContext*c,const RhizoEditorCameraInfo*in){
+ if(!c||!in||in->struct_size<sizeof(RhizoEditorCameraInfo))return RHIZO_ERROR_INVALID_ARGUMENT;
+ rhizo::EditorCameraState s;s.target={in->target[0],in->target[1],in->target[2]};s.yaw=in->yaw;s.pitch=in->pitch;s.distance=in->distance;s.vertical_fov=in->vertical_fov;s.near_plane=in->near_plane;s.far_plane=in->far_plane;
+ return c->editor_camera.set_state(s)?RHIZO_SUCCESS:RHIZO_ERROR_INVALID_ARGUMENT;
+}
+RhizoResult rhizo_editor_camera_orbit(RhizoContext*c,float dx,float dy,float sensitivity){if(!c)return RHIZO_ERROR_INVALID_ARGUMENT;c->editor_camera.orbit(dx,dy,sensitivity);return RHIZO_SUCCESS;}
+RhizoResult rhizo_editor_camera_dolly(RhizoContext*c,float scale){if(!c||!std::isfinite(scale)||scale<=0)return RHIZO_ERROR_INVALID_ARGUMENT;c->editor_camera.dolly(scale);return RHIZO_SUCCESS;}
+RhizoResult rhizo_editor_camera_pan(RhizoContext*c,float dx,float dy,float height,float sensitivity){if(!c||!std::isfinite(height)||height<=0)return RHIZO_ERROR_INVALID_ARGUMENT;c->editor_camera.pan(dx,dy,height,sensitivity);return RHIZO_SUCCESS;}
+RhizoResult rhizo_editor_camera_focus(RhizoContext*c,const float point[3],float radius){if(!c||!point||!std::isfinite(radius)||radius<0)return RHIZO_ERROR_INVALID_ARGUMENT;c->editor_camera.focus({point[0],point[1],point[2]},radius);return RHIZO_SUCCESS;}
+
 void rhizo_viewport_detach(RhizoContext* context) { if (context) context->viewport.detach(); }
 
 RhizoResult rhizo_get_device_info(const RhizoContext* context,
