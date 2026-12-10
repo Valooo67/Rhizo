@@ -9,7 +9,7 @@
 #include "rhizo/model_importer.hpp"
 #include "rhizo/shadow_map.hpp"
 #include "rhizo/editor_geometry.hpp"
-#include "rhizo/editor_camera.hpp"
+#include "rhizo/editor_camera.hpp"\n#include "rhizo/primitive_mesh.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -375,6 +375,27 @@ RhizoResult rhizo_editor_apply_gizmo_delta(RhizoContext*c,uint32_t axis,float de
  return RHIZO_SUCCESS;
 }
 
+RhizoResult rhizo_scene_create_primitive(RhizoContext* c,uint32_t parent,RhizoPrimitiveType type,const char* name,uint32_t segments,uint32_t rings,uint32_t* out){
+  if(!c||!out||(parent!=0&&!c->scene.get(parent))||type<RHIZO_PRIMITIVE_PLANE||type>RHIZO_PRIMITIVE_TORUS)return RHIZO_ERROR_INVALID_ARGUMENT;
+  try {
+    rhizo::Mesh mesh;std::string error;
+    if(!rhizo::make_primitive(static_cast<rhizo::PrimitiveType>(type),segments,rings,mesh,error)){c->last_error=std::move(error);return RHIZO_ERROR_INVALID_ARGUMENT;}
+    if(c->scene.materials.empty())c->scene.materials.emplace_back();
+    mesh.material_index=0;
+    const uint32_t id=c->scene.create(name&&*name?name:"Primitive",parent);
+    if(!id)return RHIZO_ERROR_OUT_OF_MEMORY;
+    const uint32_t mesh_index=static_cast<uint32_t>(c->scene.meshes.size());
+    c->scene.meshes.push_back(std::move(mesh));
+    c->scene.get(id)->mesh_indices.push_back(mesh_index);
+    *out=id;return RHIZO_SUCCESS;
+  } catch(const std::bad_alloc&) { c->last_error="Primitive allocation failed";return RHIZO_ERROR_OUT_OF_MEMORY; }
+    catch(...) { c->last_error="Unexpected primitive creation failure";return RHIZO_ERROR_INTERNAL; }
+}
+RhizoResult rhizo_scene_set_visibility(RhizoContext* c,uint32_t id,uint8_t visible){
+  if(!c||visible>1)return RHIZO_ERROR_INVALID_ARGUMENT;
+  auto* node=c->scene.get(id);if(!node)return RHIZO_ERROR_INVALID_ARGUMENT;
+  node->visible=visible!=0;return RHIZO_SUCCESS;
+}
 RhizoResult rhizo_scene_create_node(RhizoContext* c,uint32_t parent,const char* name,uint32_t* out){
   if(!c||!out||(parent!=0&&!c->scene.get(parent)))return RHIZO_ERROR_INVALID_ARGUMENT;
   try{*out=c->scene.create(name&&*name?name:"Object",parent);return *out?RHIZO_SUCCESS:RHIZO_ERROR_OUT_OF_MEMORY;}catch(...){return RHIZO_ERROR_OUT_OF_MEMORY;}
