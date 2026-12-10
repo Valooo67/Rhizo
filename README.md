@@ -49,6 +49,31 @@ cmake --build build-android --parallel
 
 Assimp is fetched at configure time and built for the Android target. The Linux CI runner cross-compiles the native library; that does not replace runtime testing on the target Android GPU.
 
-## Not yet complete
+## Current implementation status
 
-The renderer currently provides the Vulkan viewport, PBR shading, depth-tested scene geometry, grid and gizmo visualization. The current shadow-map object allocates a sampled depth image, but a depth-only shadow render pass and shader-side shadow sampling are not yet connected; hardware ray tracing remains deferred. Material texture paths are imported and reported, but texture decoding, per-material GPU descriptors and sampling are still pending. OpenGL frames are uploaded to Vulkan images and exposed as handles; automatic compositing into scene materials is not yet wired. Device validation and end-to-end Flux Studio JNI/UI integration remain necessary. The animation API exposes entity transforms and generic parameter tracks.
+The following renderer paths are implemented in the current source tree:
+
+- Vulkan depth-only shadow render pass, framebuffer and sampled depth image.
+- Shadow depth rendering for the first eligible shadow-casting directional or spot light, with shader-side 3x3 PCF sampling and configurable bias.
+- Image decoding for imported material texture paths.
+- Per-material GPU descriptor sets for base-color, normal, metallic-roughness and emissive maps, with default fallback textures.
+- PBR shader sampling for those material maps, plus environment-map lighting.
+- OpenGL frame upload to a Vulkan sampled image and a standalone preview plane in the viewport.
+
+These features are present in source; they still require validation on supported Android GPUs and representative assets before they should be treated as production-verified.
+
+## Remaining integration and renderer work
+
+- **JNI bridge:** the repository currently exposes a C ABI, but does not yet include a Java/Kotlin JNI wrapper or `JNI_OnLoad` registration.
+- **Flux Studio integration:** connect native context lifetime, Android `Surface`, frame scheduling, scene operations, import, editor selection and gizmo input to the app's actual UI.
+- **Material compositing:** OpenGL frames can be uploaded and previewed on a standalone plane, but are not yet bound as a selectable scene material/texture source with a complete lifecycle and synchronization contract.
+- **Device validation:** run the renderer on the target Android devices, enable Vulkan validation where available, and test swapchain recreation, surface loss, import failures, texture lifetime and repeated context creation/destruction.
+- **Renderer robustness:** verify shadow-map recreation and format fallback across drivers; test texture color-space handling, tangent-space normal maps, large assets and GPU-memory pressure.
+- **Animation:** entity transforms and generic parameter tracks are exposed; production timeline semantics, interpolation policies, editor controls and full camera/light/material animation workflows still need integration.
+
+Hardware ray tracing remains deferred. The current renderer uses rasterization and shadow maps; no ray-tracing feature is claimed.
+
+## Build and verification notes
+
+The Android CMake target intentionally supports only `arm64-v8a`. A successful cross-compile is not proof of correct rendering on a physical device. Record the device model, Android version, GPU/driver, Vulkan API version and validation output for runtime verification.
+
