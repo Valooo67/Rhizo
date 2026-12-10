@@ -16,6 +16,31 @@ bool Scene::set_parent(EntityId id,EntityId parent){
   if(n->parent!=kInvalidEntity)if(auto*old=get(n->parent)){auto&v=old->children;v.erase(std::remove(v.begin(),v.end(),id),v.end());}
   n->parent=parent;if(parent!=kInvalidEntity)get(parent)->children.push_back(id);return true;
 }
+EntityId Scene::duplicate_subtree(EntityId id){
+  const SceneNode* original=get(id);
+  if(!original)return kInvalidEntity;
+  const EntityId original_parent=original->parent;
+  const auto copy_recursive=[this](auto&& self,EntityId source,EntityId parent)->EntityId {
+    const SceneNode* current=get(source);
+    if(!current)return kInvalidEntity;
+    const SceneNode snapshot=*current;
+    EntityId created=create(snapshot.name+" Copy",parent);
+    if(created==kInvalidEntity)return kInvalidEntity;
+    SceneNode* target=get(created);
+    target->local=snapshot.local;
+    target->mesh_indices=snapshot.mesh_indices;
+    target->visible=snapshot.visible;
+    target->has_camera=snapshot.has_camera;
+    target->camera=snapshot.camera;
+    target->has_light=snapshot.has_light;
+    target->light=snapshot.light;
+    for(EntityId child:snapshot.children){
+      if(self(self,child,created)==kInvalidEntity){destroy(created);return kInvalidEntity;}
+    }
+    return created;
+  };
+  return copy_recursive(copy_recursive,id,original_parent);
+}
 bool Scene::destroy(EntityId id){
   auto*n=get(id);if(!n)return false;
   const auto children=n->children;for(EntityId c:children)destroy(c);
