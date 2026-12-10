@@ -401,6 +401,15 @@ RhizoResult rhizo_scene_create_node(RhizoContext* c,uint32_t parent,const char* 
   try{*out=c->scene.create(name&&*name?name:"Object",parent);return *out?RHIZO_SUCCESS:RHIZO_ERROR_OUT_OF_MEMORY;}catch(...){return RHIZO_ERROR_OUT_OF_MEMORY;}
 }
 RhizoResult rhizo_scene_destroy_node(RhizoContext*c,uint32_t id){return c&&c->scene.destroy(id)?RHIZO_SUCCESS:RHIZO_ERROR_INVALID_ARGUMENT;}
+RhizoResult rhizo_scene_duplicate_node(RhizoContext*c,uint32_t id,uint32_t*out){
+  if(!c||!out||!c->scene.get(id))return RHIZO_ERROR_INVALID_ARGUMENT;
+  try {
+    const uint32_t duplicate=c->scene.duplicate_subtree(id);
+    if(!duplicate)return RHIZO_ERROR_OUT_OF_MEMORY;
+    *out=duplicate;c->selected_entity=duplicate;return RHIZO_SUCCESS;
+  } catch(const std::bad_alloc&) { c->last_error="Scene duplication allocation failed";return RHIZO_ERROR_OUT_OF_MEMORY; }
+    catch(...) { c->last_error="Unexpected scene duplication failure";return RHIZO_ERROR_INTERNAL; }
+}
 RhizoResult rhizo_scene_set_parent(RhizoContext*c,uint32_t id,uint32_t parent){return c&&c->scene.set_parent(id,parent)?RHIZO_SUCCESS:RHIZO_ERROR_INVALID_ARGUMENT;}
 RhizoResult rhizo_scene_set_transform(RhizoContext*c,uint32_t id,const RhizoTransform*t){
   if(!c||!t)return RHIZO_ERROR_INVALID_ARGUMENT;auto*n=c->scene.get(id);if(!n)return RHIZO_ERROR_INVALID_ARGUMENT;
