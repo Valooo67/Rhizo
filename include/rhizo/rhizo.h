@@ -114,7 +114,7 @@ RHIZO_API uint64_t rhizo_buffer_get_size(const RhizoBuffer*);
 RHIZO_API void rhizo_buffer_destroy(RhizoBuffer*);
 RHIZO_API void rhizo_destroy(RhizoContext*);
 RHIZO_API RhizoResult rhizo_scene_create_node(RhizoContext*,uint32_t,const char*,uint32_t*);\nRHIZO_API RhizoResult rhizo_scene_create_primitive(RhizoContext*,uint32_t,RhizoPrimitiveType,const char*,uint32_t,uint32_t,uint32_t*);\nRHIZO_API RhizoResult rhizo_scene_set_visibility(RhizoContext*,uint32_t,uint8_t);
-RHIZO_API RhizoResult rhizo_scene_destroy_node(RhizoContext*,uint32_t);
+RHIZO_API RhizoResult rhizo_scene_destroy_node(RhizoContext*,uint32_t);\nRHIZO_API RhizoResult rhizo_scene_duplicate_node(RhizoContext*,uint32_t,uint32_t*);
 RHIZO_API RhizoResult rhizo_scene_set_parent(RhizoContext*,uint32_t,uint32_t);
 RHIZO_API RhizoResult rhizo_scene_set_transform(RhizoContext*,uint32_t,const RhizoTransform*);
 RHIZO_API RhizoResult rhizo_editor_set_selection(RhizoContext*,uint32_t);
