@@ -56,3 +56,15 @@ jobs:
           name: rhizo-android-arm64
           path: build-android/librhizo.so
           if-no-files-found: error
+
+  core-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Compile and run RHIZO core tests
+        run: |
+          c++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -Iinclude \\
+            tests/core_test.cpp src/scene/primitive_mesh.cpp src/scene/scene.cpp \\
+            -o rhizo-core-tests
+          ./rhizo-core-tests
