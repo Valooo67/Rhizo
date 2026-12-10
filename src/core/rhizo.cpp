@@ -9,7 +9,8 @@
 #include "rhizo/model_importer.hpp"
 #include "rhizo/shadow_map.hpp"
 #include "rhizo/editor_geometry.hpp"
-#include "rhizo/editor_camera.hpp"\n#include "rhizo/primitive_mesh.hpp"
+#include "rhizo/editor_camera.hpp"
+#include "rhizo/primitive_mesh.hpp"
 
 #include <algorithm>
 #include <cmath>
