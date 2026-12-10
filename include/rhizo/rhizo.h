@@ -37,6 +37,10 @@ typedef struct RhizoDeviceInfo {
   char device_name[256],driver_name[256];
 } RhizoDeviceInfo;
 typedef struct RhizoTransform { float position[3],rotation_xyzw[4],scale[3]; } RhizoTransform;
+typedef struct RhizoEditorCameraInfo {
+  uint32_t struct_size;
+  float target[3], yaw, pitch, distance, vertical_fov, near_plane, far_plane;
+} RhizoEditorCameraInfo;
 typedef struct RhizoSceneNodeInfo {
   uint32_t struct_size,entity_id,parent_id,child_count,mesh_count;
   uint8_t visible;
@@ -89,6 +93,14 @@ RHIZO_API RhizoResult rhizo_viewport_attach(RhizoContext*,void* native_window);
 RHIZO_API RhizoResult rhizo_viewport_render(RhizoContext*,float red,float green,float blue,float alpha);
 RHIZO_API RhizoResult rhizo_viewport_render_scene(RhizoContext*,const float view_projection[16]);
 RHIZO_API RhizoResult rhizo_viewport_render_scene_camera(RhizoContext*,uint32_t camera_entity);
+RHIZO_API RhizoResult rhizo_viewport_render_editor_camera(RhizoContext*);
+RHIZO_API RhizoResult rhizo_editor_camera_reset(RhizoContext*);
+RHIZO_API RhizoResult rhizo_editor_camera_get(const RhizoContext*,RhizoEditorCameraInfo*);
+RHIZO_API RhizoResult rhizo_editor_camera_set(RhizoContext*,const RhizoEditorCameraInfo*);
+RHIZO_API RhizoResult rhizo_editor_camera_orbit(RhizoContext*,float delta_x,float delta_y,float sensitivity);
+RHIZO_API RhizoResult rhizo_editor_camera_dolly(RhizoContext*,float pinch_scale);
+RHIZO_API RhizoResult rhizo_editor_camera_pan(RhizoContext*,float delta_x_pixels,float delta_y_pixels,float viewport_height,float sensitivity);
+RHIZO_API RhizoResult rhizo_editor_camera_focus(RhizoContext*,const float point[3],float bounds_radius);
 RHIZO_API RhizoResult rhizo_render_settings_set(RhizoContext*,const RhizoRenderSettings*);
 RHIZO_API RhizoResult rhizo_render_settings_get(const RhizoContext*,RhizoRenderSettings*);
 RHIZO_API RhizoResult rhizo_opengl_submit_frame(RhizoContext*,const RhizoOpenGLFrameInfo*,const void*,uint64_t);
