@@ -8,7 +8,7 @@ RHIZO is the native Android ARM64 3D runtime for Flux Studio. The engine exposes
 - Vulkan instance/device selection, graphics queue and command pool.
 - Physical-device information.
 - Host-visible and device-local GPU buffers with staging uploads and transfer visibility barriers.
-- Scene graph with entity IDs, parent/child hierarchy, local transforms and recursive world matrices.
+- Scene graph with entity IDs, parent/child hierarchy, local transforms, recursive world matrices, recursive subtree duplication and per-node visibility.\n- Procedural indexed primitives: plane, cube, UV sphere, cylinder, cone and torus, with generated normals and UV coordinates.
 - Transform animation tracks: position, quaternion rotation (slerp) and scale.
 - Assimp-based FBX, glTF/GLB, OBJ and DAE import.
 - PBR material metadata: base color, metallic, roughness, base-color, normal, metallic and emissive texture references.
@@ -23,14 +23,14 @@ RHIZO is the native Android ARM64 3D runtime for Flux Studio. The engine exposes
 Public header: `include/rhizo/rhizo.h`.
 
 - Runtime and GPU: `rhizo_create`, `rhizo_get_device_info`, `rhizo_buffer_create`, `rhizo_buffer_write`.
-- Hierarchy: `rhizo_scene_create_node`, `rhizo_scene_destroy_node`, `rhizo_scene_set_parent`, `rhizo_scene_get_node`.
+- Hierarchy: `rhizo_scene_create_node`, `rhizo_scene_create_primitive`, `rhizo_scene_duplicate_node`, `rhizo_scene_destroy_node`, `rhizo_scene_set_parent`, `rhizo_scene_set_visibility`, `rhizo_scene_get_node`.
 - Transforms: `rhizo_scene_set_transform`, `rhizo_scene_get_transform`.
 - Keyframes: `rhizo_scene_set_keyframe`, `rhizo_scene_evaluate_animation`.
 - Assets: `rhizo_scene_import_model`, `rhizo_scene_get_mesh_info`, `rhizo_scene_get_material_info`.
 
 The API is intentionally C-compatible for JNI. The application can traverse the scene tree by enumerating nodes and reading each node's parent ID, child count, mesh count and name.
 
-## Model formats
+## Procedural geometry\n\n`rhizo_scene_create_primitive` creates a renderable mesh and scene node in one operation. Primitive types are plane, cube, UV sphere, cylinder, cone and torus. Tessellation is bounded (3–256 segments, 2–256 rings) to prevent accidental unbounded allocations. `rhizo_scene_duplicate_node` duplicates a selected node and its descendant hierarchy while sharing immutable mesh/material resources.\n\n## Model formats
 
 - FBX, GLB/glTF, OBJ and DAE are decoded by Assimp.
 - ZIP packages are extracted to the caller-provided cache directory. RHIZO selects a supported model file in the archive and resolves adjacent texture files. Embedded textures are copied to the cache.
