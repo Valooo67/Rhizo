@@ -39,7 +39,7 @@ struct SceneNode {
 class Scene {
  public:
   EntityId create(std::string name,EntityId parent=kInvalidEntity);
-  bool destroy(EntityId id);
+  bool destroy(EntityId id);\n  EntityId duplicate_subtree(EntityId id);
   SceneNode* get(EntityId id);
   const SceneNode* get(EntityId id) const;
   bool set_parent(EntityId id,EntityId parent);
