@@ -36,7 +36,8 @@ typedef struct RhizoDeviceInfo {
   uint32_t struct_size,vendor_id,device_id,api_version,driver_version,device_type;
   char device_name[256],driver_name[256];
 } RhizoDeviceInfo;
-typedef struct RhizoTransform { float position[3],rotation_xyzw[4],scale[3]; } RhizoTransform;\ntypedef enum RhizoPrimitiveType { RHIZO_PRIMITIVE_PLANE=0, RHIZO_PRIMITIVE_CUBE=1, RHIZO_PRIMITIVE_UV_SPHERE=2, RHIZO_PRIMITIVE_CYLINDER=3, RHIZO_PRIMITIVE_CONE=4, RHIZO_PRIMITIVE_TORUS=5 } RhizoPrimitiveType;
+typedef struct RhizoTransform { float position[3],rotation_xyzw[4],scale[3]; } RhizoTransform;
+typedef enum RhizoPrimitiveType { RHIZO_PRIMITIVE_PLANE=0, RHIZO_PRIMITIVE_CUBE=1, RHIZO_PRIMITIVE_UV_SPHERE=2, RHIZO_PRIMITIVE_CYLINDER=3, RHIZO_PRIMITIVE_CONE=4, RHIZO_PRIMITIVE_TORUS=5 } RhizoPrimitiveType;
 typedef struct RhizoEditorCameraInfo {
   uint32_t struct_size;
   float target[3], yaw, pitch, distance, vertical_fov, near_plane, far_plane;
@@ -113,8 +114,11 @@ RHIZO_API RhizoResult rhizo_buffer_write(RhizoBuffer*,uint64_t,const void*,uint6
 RHIZO_API uint64_t rhizo_buffer_get_size(const RhizoBuffer*);
 RHIZO_API void rhizo_buffer_destroy(RhizoBuffer*);
 RHIZO_API void rhizo_destroy(RhizoContext*);
-RHIZO_API RhizoResult rhizo_scene_create_node(RhizoContext*,uint32_t,const char*,uint32_t*);\nRHIZO_API RhizoResult rhizo_scene_create_primitive(RhizoContext*,uint32_t,RhizoPrimitiveType,const char*,uint32_t,uint32_t,uint32_t*);\nRHIZO_API RhizoResult rhizo_scene_set_visibility(RhizoContext*,uint32_t,uint8_t);
-RHIZO_API RhizoResult rhizo_scene_destroy_node(RhizoContext*,uint32_t);\nRHIZO_API RhizoResult rhizo_scene_duplicate_node(RhizoContext*,uint32_t,uint32_t*);
+RHIZO_API RhizoResult rhizo_scene_create_node(RhizoContext*,uint32_t,const char*,uint32_t*);
+RHIZO_API RhizoResult rhizo_scene_create_primitive(RhizoContext*,uint32_t,RhizoPrimitiveType,const char*,uint32_t,uint32_t,uint32_t*);
+RHIZO_API RhizoResult rhizo_scene_set_visibility(RhizoContext*,uint32_t,uint8_t);
+RHIZO_API RhizoResult rhizo_scene_destroy_node(RhizoContext*,uint32_t);
+RHIZO_API RhizoResult rhizo_scene_duplicate_node(RhizoContext*,uint32_t,uint32_t*);
 RHIZO_API RhizoResult rhizo_scene_set_parent(RhizoContext*,uint32_t,uint32_t);
 RHIZO_API RhizoResult rhizo_scene_set_transform(RhizoContext*,uint32_t,const RhizoTransform*);
 RHIZO_API RhizoResult rhizo_editor_set_selection(RhizoContext*,uint32_t);
