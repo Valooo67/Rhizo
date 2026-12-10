@@ -64,7 +64,5 @@ jobs:
         uses: actions/checkout@v4
       - name: Compile and run RHIZO core tests
         run: |
-          c++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -Iinclude \\
-            tests/core_test.cpp src/scene/primitive_mesh.cpp src/scene/scene.cpp \\
-            -o rhizo-core-tests
+          c++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -Iinclude tests/core_test.cpp src/scene/primitive_mesh.cpp src/scene/scene.cpp -o rhizo-core-tests
           ./rhizo-core-tests
